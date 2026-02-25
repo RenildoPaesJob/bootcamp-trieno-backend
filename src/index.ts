@@ -24,8 +24,8 @@ await app.register(fastifySwagger, {
 				url: 'http://localhost:3333',
 			},
 		],
-		transform: jsonSchemaTransform
 	},
+	transform: jsonSchemaTransform,
 })
 
 await app.register(fastifySwaggerUi, {
