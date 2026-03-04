@@ -13,8 +13,19 @@ export const ErrorSchema = z.object({
 		"INVALID_HEADERS",
 		"UNAUTHORIZED",
 		"NOT_FOUND",
+		"CONFLICT",
+		"WORKOUT_PLAN_NOT_ACTIVE",
 		"INTERNAL_SERVER_ERROR",
 	]),
+});
+
+export const StartWorkoutSessionParamsSchema = z.object({
+	workoutPlanId: z.uuid(),
+	workoutDayId: z.uuid(),
+});
+
+export const StartWorkoutSessionResponseSchema = z.object({
+	userWorkoutSessionId: z.uuid(),
 });
 
 export const WorkoutPlanSchema = z.object({
