@@ -3,6 +3,7 @@ import "dotenv/config";
 import fastifyCors from "@fastify/cors";
 import fastifySwagger from "@fastify/swagger";
 import fastifyApiReference from "@scalar/fastify-api-reference";
+import { fromNodeHeaders } from "better-auth/node";
 import Fastify from "fastify";
 import {
 	jsonSchemaTransform,
@@ -12,7 +13,10 @@ import {
 } from "fastify-type-provider-zod";
 import z from "zod";
 
+import { NotFoundError } from "./errors/index.js";
+import { WeekDay } from "./generated/prisma/enums.js";
 import { auth } from "./lib/auth.js";
+import { CreateWorkoutPlan } from "./useCases/CreateWorkoutPlan.js";
 
 const app = Fastify({
 	logger: true,
@@ -62,6 +66,120 @@ await app.register(fastifyApiReference, {
 });
 
 app.withTypeProvider<ZodTypeProvider>().route({
+	method: "POST",
+	url: "/workout-plans",
+	schema: {
+		body: z.object({
+			name: z.string().trim().min(1),
+			workoutDays: z.array(
+				z.object({
+					name: z.string().trim().min(1),
+					weekDay: z.enum(WeekDay),
+					isReset: z.boolean().default(false),
+					estimatedTimeInSeconds: z.number().int().min(1),
+					exercises: z.array(
+						z.object({
+							order: z.number().int().min(0),
+							name: z.string().trim().min(1),
+							sets: z.number().int().min(1),
+							reps: z.number().int().min(1),
+							restTimeInSeconds: z.number().int().min(1),
+						}),
+					),
+				}),
+			),
+		}),
+		response: {
+			201: z.object({
+				id: z.uuid(),
+				name: z.string().trim().min(1),
+				workoutDays: z.array(
+					z.object({
+						name: z.string().trim().min(1),
+						weekDay: z.enum(WeekDay),
+						isReset: z.boolean().default(false),
+						estimatedTimeInSeconds: z.number().int().min(1),
+						exercises: z.array(
+							z.object({
+								order: z.number().int().min(0),
+								name: z.string().trim().min(1),
+								sets: z.number().int().min(1),
+								reps: z.number().int().min(1),
+								restTimeInSeconds: z.number().int().min(1),
+							}),
+						),
+					}),
+				),
+			}),
+			400: z.object({
+				message: z.string(),
+				code: z.enum([
+					"INVALID_REQUEST",
+					"INVALID_PARAMETERS",
+					"INVALID_BODY",
+					"INVALID_QUERY",
+					"INVALID_PATH",
+					"INVALID_HEADERS",
+				]),
+			}),
+			401: z.object({
+				message: z.string(),
+				code: z.enum(["UNAUTHORIZED"]),
+			}),
+			500: z.object({
+				message: z.string(),
+				code: z.enum(["INTERNAL_SERVER_ERROR"]),
+			}),
+			404: z.object({
+				message: z.string(),
+				code: z.enum(["NOT_FOUND"]),
+			}),
+		},
+	},
+	handler: async (request, reply) => {
+		const session = await auth.api.getSession({
+			headers: fromNodeHeaders(request.headers),
+		});
+
+		if (!session) {
+			return reply.status(401).send({
+				message: "Unauthorized",
+				code: "UNAUTHORIZED",
+			});
+		}
+
+		try {
+			const { name } = request.body;
+
+			const workoutPlan = await new CreateWorkoutPlan().execute({
+				userId: session.user.id,
+				name,
+				workoutDays: request.body.workoutDays,
+			});
+
+			return reply.status(201).send({
+				id: workoutPlan.id,
+				name: workoutPlan.name,
+				workoutDays: workoutPlan.workoutDays,
+			});
+		} catch (error) {
+			if (error instanceof NotFoundError) {
+				return reply.status(404).send({
+					message: error.message,
+					code: "NOT_FOUND",
+				});
+			}
+
+			app.log.error(error);
+			return reply.status(400).send({
+				message: "Invalid request",
+				code: "INVALID_REQUEST",
+			});
+		}
+	},
+});
+
+app.withTypeProvider<ZodTypeProvider>().route({
 	method: "GET",
 	url: "/swagger.json",
 	schema: {
@@ -94,6 +212,9 @@ app.withTypeProvider<ZodTypeProvider>().route({
 app.route({
 	method: ["GET", "POST"],
 	url: "/api/auth/*",
+	schema: {
+		hide: true,
+	},
 	async handler(request, reply) {
 		try {
 			// Construct request URL
