@@ -34,19 +34,13 @@ export const workoutPlanRoutes = async (app: FastifyInstance) => {
 			}
 
 			try {
-				const { name } = request.body;
-
 				const workoutPlan = await new CreateWorkoutPlan().execute({
 					userId: session.user.id,
-					name,
+					name: request.body.name,
 					workoutDays: request.body.workoutDays,
 				});
 
-				return reply.status(201).send({
-					id: workoutPlan.id,
-					name: workoutPlan.name,
-					workoutDays: workoutPlan.workoutDays,
-				});
+				return reply.status(201).send(workoutPlan);
 			} catch (error) {
 				if (error instanceof NotFoundError) {
 					return reply.status(404).send({

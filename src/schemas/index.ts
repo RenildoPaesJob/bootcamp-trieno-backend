@@ -24,8 +24,9 @@ export const WorkoutPlanSchema = z.object({
 		z.object({
 			name: z.string().trim().min(1),
 			weekDay: z.enum(WeekDay),
-			isReset: z.boolean().default(false),
-			estimatedTimeInSeconds: z.number().int().min(1),
+			isRest: z.boolean().default(false),
+			estimatedDurationInSeconds: z.number().int().min(1),
+			coverImageUrl: z.url().nullable().optional(),
 			exercises: z.array(
 				z.object({
 					order: z.number().int().min(0),

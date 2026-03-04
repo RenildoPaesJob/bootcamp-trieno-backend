@@ -8,8 +8,9 @@ interface InputDto {
 	workoutDays: {
 		name: string;
 		weekDay: WeekDay;
-		isReset: boolean;
-		estimatedTimeInSeconds: number;
+		isRest: boolean;
+		estimatedDurationInSeconds: number;
+		coverImageUrl?: string | null;
 		exercises: {
 			order: number;
 			name: string;
@@ -20,19 +21,27 @@ interface InputDto {
 	}[];
 }
 
-// interface output dto para retornar o resultado da criação do plano de treino
-// interface OutputDto {
-// 	id: string;
-// 	name: string;
-// 	workoutDays: {
-// 		name: string;
-// 		weekDay: WeekDay;
-// 		isReset: boolean;
-// 	}[];
-// }
+interface OutputDto {
+	id: string;
+	name: string;
+	workoutDays: {
+		name: string;
+		weekDay: WeekDay;
+		isRest: boolean;
+		estimatedDurationInSeconds: number;
+		coverImageUrl?: string | null;
+		exercises: {
+			order: number;
+			name: string;
+			sets: number;
+			reps: number;
+			restTimeInSeconds: number;
+		}[];
+	}[];
+}
 
 export class CreateWorkoutPlan {
-	async execute(dto: InputDto) {
+	async execute(dto: InputDto): Promise<OutputDto> {
 		const existingWorkoutPlan = await prisma.workoutPlan.findFirst({
 			where: {
 				userId: dto.userId,
@@ -60,8 +69,9 @@ export class CreateWorkoutPlan {
 						create: dto.workoutDays.map((workoutDay) => ({
 							name: workoutDay.name,
 							weekDay: workoutDay.weekDay,
-							isReset: workoutDay.isReset,
-							estimatedTimeInSeconds: workoutDay.estimatedTimeInSeconds,
+							isRest: workoutDay.isRest,
+							estimatedDurationInSeconds: workoutDay.estimatedDurationInSeconds,
+							coverImageUrl: workoutDay.coverImageUrl,
 							exercises: {
 								create: workoutDay.exercises.map((exercise) => ({
 									name: exercise.name,
@@ -91,7 +101,24 @@ export class CreateWorkoutPlan {
 				throw new NotFoundError("Plano de treino não encontrado");
 			}
 
-			return results;
+			return {
+				id: results.id,
+				name: results.name,
+				workoutDays: results.workoutDays.map((day) => ({
+					name: day.name,
+					weekDay: day.weekDay,
+					isRest: day.isRest,
+					estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+					coverImageUrl: day.coverImageUrl,
+					exercises: day.exercises.map((exercise) => ({
+						order: exercise.order,
+						name: exercise.name,
+						sets: exercise.sets,
+						reps: exercise.reps,
+						restTimeInSeconds: exercise.restTimeInSeconds,
+					})),
+				})),
+			};
 		});
 	}
 }
