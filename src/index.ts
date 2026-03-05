@@ -13,6 +13,7 @@ import {
 import z from "zod";
 
 import { auth } from "./lib/auth.js";
+import { aiRoutes } from "./routes/ai.js";
 import { homeRoutes } from "./routes/home.js";
 import { meRoutes } from "./routes/me.js";
 import { workoutPlanRoutes } from "./routes/workout-plan.js";
@@ -66,6 +67,7 @@ await app.register(fastifyApiReference, {
 
 // RESTfull routes
 // Routes
+await app.register(aiRoutes, { prefix: "/ai" });
 await app.register(homeRoutes, { prefix: "/home" });
 await app.register(meRoutes, { prefix: "/me" });
 await app.register(workoutPlanRoutes, { prefix: "/workout-plans" });

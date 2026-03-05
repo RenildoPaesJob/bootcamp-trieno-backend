@@ -26,11 +26,13 @@
 		"typescript-eslint": "^8.56.1"
 	},
 	"dependencies": {
+		"@ai-sdk/anthropic": "^3.0.58",
 		"@fastify/cors": "11.2.0",
 		"@fastify/swagger": "9.7.0",
 		"@prisma/adapter-pg": "^7.4.1",
 		"@prisma/client": "^7.4.1",
 		"@scalar/fastify-api-reference": "^1.44.26",
+		"ai": "^6.0.116",
 		"better-auth": "1.4.18",
 		"dayjs": "^1.11.19",
 		"dotenv": "^17.3.1",
