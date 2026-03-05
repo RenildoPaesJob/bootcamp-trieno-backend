@@ -124,6 +124,23 @@ export const GetWorkoutDayResponseSchema = z.object({
 	),
 });
 
+export const UserTrainDataSchema = z.object({
+	userId: z.uuid(),
+	weightInGrams: z.number().int().min(1),
+	heightInCentimeters: z.number().int().min(1),
+	age: z.number().int().min(1),
+	bodyFatPercentage: z.number().min(0),
+});
+
+export const GetUserTrainDataResponseSchema = z.object({
+	userId: z.uuid(),
+	userName: z.string(),
+	weightInGrams: z.number().int(),
+	heightInCentimeters: z.number().int(),
+	age: z.number().int(),
+	bodyFatPercentage: z.number(),
+});
+
 export const WorkoutPlanSchema = z.object({
 	id: z.uuid(),
 	name: z.string().trim().min(1),
