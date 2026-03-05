@@ -160,7 +160,7 @@ export const GetWorkoutDayResponseSchema = z.object({
 });
 
 export const UserTrainDataSchema = z.object({
-	userId: z.uuid(),
+	userId: z.string(),
 	weightInGrams: z.number().int().min(1),
 	heightInCentimeters: z.number().int().min(1),
 	age: z.number().int().min(1),
@@ -168,7 +168,7 @@ export const UserTrainDataSchema = z.object({
 });
 
 export const GetUserTrainDataResponseSchema = z.object({
-	userId: z.uuid(),
+	userId: z.string(),
 	userName: z.string(),
 	weightInGrams: z.number().int(),
 	heightInCentimeters: z.number().int(),
