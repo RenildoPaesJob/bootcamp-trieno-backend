@@ -1,7 +1,4 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { fromNodeHeaders } from "better-auth/node";
-import { FastifyInstance } from "fastify";
-import { ZodTypeProvider } from "fastify-type-provider-zod";
 import {
 	convertToModelMessages,
 	stepCountIs,
@@ -9,6 +6,9 @@ import {
 	tool,
 	UIMessage,
 } from "ai";
+import { fromNodeHeaders } from "better-auth/node";
+import { FastifyInstance } from "fastify";
+import { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 
 import { WeekDay } from "../generated/prisma/enums.js";
@@ -66,7 +66,7 @@ Alterne entre as duas opções de cada categoria para variar. Dias de descanso u
 export const aiRoutes = async (app: FastifyInstance) => {
 	app.withTypeProvider<ZodTypeProvider>().route({
 		method: "POST",
-		url: "/",
+		url: "/ai",
 		schema: {
 			tags: ["AI"],
 			summary: "Chat with AI personal trainer",
@@ -154,26 +154,28 @@ export const aiRoutes = async (app: FastifyInstance) => {
 									name: z
 										.string()
 										.describe(
-											"Descriptive name for the day",
+											"Descriptive name of training day",
 										),
-									weekDay: z.enum(WeekDay),
-									isRest: z.boolean(),
-									estimatedDurationInSeconds: z.number().int(),
+									weekDay: z.enum(WeekDay).describe("Day of the week"),
+									isRest: z.boolean().describe("Indicates if the day is a rest day"),
+									estimatedDurationInSeconds: z.number().int().describe("Estimated duration of the workout in seconds"),
 									coverImageUrl: z
 										.string()
 										.url()
 										.describe("Cover image URL for the day"),
 									exercises: z.array(
 										z.object({
-											order: z.number().int(),
-											name: z.string(),
-											sets: z.number().int(),
-											reps: z.number().int(),
-											restTimeInSeconds: z.number().int(),
+											order: z.number().int().describe("Order of the exercise"),
+											name: z.string().describe("Name of the exercise"),
+											sets: z.number().int().describe("Number of sets"),
+											reps: z.number().int().describe("Number of repetitions"),
+											restTimeInSeconds: z.number().int().describe("Rest time in seconds"),
 										}),
 									),
-								}),
-							),
+								})
+								.describe("Workout day with exercises"),
+							)
+							.describe("Array of 7 workout days, one for each day of the week"),
 						}),
 						execute: async (params) => {
 							const result =
