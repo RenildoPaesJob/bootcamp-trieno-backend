@@ -44,6 +44,33 @@ export const CompleteWorkoutSessionResponseSchema = z.object({
 	startedAt: z.iso.datetime(),
 });
 
+export const GetHomeParamsSchema = z.object({
+	date: z.iso.date(),
+});
+
+export const GetHomeTodayWorkoutDaySchema = z.object({
+	workoutPlanId: z.uuid(),
+	id: z.uuid(),
+	name: z.string(),
+	isRest: z.boolean(),
+	weekDay: z.enum(WeekDay),
+	estimatedDurationInSeconds: z.number().int(),
+	coverImageUrl: z.string().nullable(),
+	exercisesCount: z.number().int(),
+});
+
+export const GetHomeConsistencyDaySchema = z.object({
+	workoutDayCompleted: z.boolean(),
+	workoutDayStarted: z.boolean(),
+});
+
+export const GetHomeResponseSchema = z.object({
+	activeWorkoutPlanId: z.uuid(),
+	todayWorkoutDay: GetHomeTodayWorkoutDaySchema,
+	workoutStreak: z.number().int(),
+	consistencyByDay: z.record(z.string(), GetHomeConsistencyDaySchema),
+});
+
 export const WorkoutPlanSchema = z.object({
 	id: z.uuid(),
 	name: z.string().trim().min(1),
