@@ -71,6 +71,41 @@ export const GetHomeResponseSchema = z.object({
 	consistencyByDay: z.record(z.string(), GetHomeConsistencyDaySchema),
 });
 
+export const ListWorkoutPlansQuerySchema = z.object({
+	active: z
+		.enum(["true", "false"])
+		.transform((val) => val === "true")
+		.optional(),
+});
+
+export const ListWorkoutPlansResponseSchema = z.array(
+	z.object({
+		id: z.uuid(),
+		name: z.string(),
+		isActive: z.boolean(),
+		workoutDays: z.array(
+			z.object({
+				id: z.uuid(),
+				name: z.string(),
+				weekDay: z.enum(WeekDay),
+				isRest: z.boolean(),
+				estimatedDurationInSeconds: z.number().int(),
+				coverImageUrl: z.string().nullable(),
+				exercises: z.array(
+					z.object({
+						id: z.uuid(),
+						name: z.string(),
+						order: z.number().int(),
+						sets: z.number().int(),
+						reps: z.number().int(),
+						restTimeInSeconds: z.number().int(),
+					}),
+				),
+			}),
+		),
+	}),
+);
+
 export const GetWorkoutPlanParamsSchema = z.object({
 	workoutPlanId: z.uuid(),
 });

@@ -3,6 +3,7 @@ import { prisma } from "../lib/db.js";
 
 interface InputDto {
 	userId: string;
+	active?: boolean;
 }
 
 interface OutputDto {
@@ -15,19 +16,30 @@ interface OutputDto {
 		weekDay: WeekDay;
 		isRest: boolean;
 		estimatedDurationInSeconds: number;
-		exercisesCount: number;
+		coverImageUrl: string | null;
+		exercises: Array<{
+			id: string;
+			name: string;
+			order: number;
+			sets: number;
+			reps: number;
+			restTimeInSeconds: number;
+		}>;
 	}>;
 }
 
 export class ListWorkoutPlans {
 	async execute(dto: InputDto): Promise<OutputDto[]> {
 		const workoutPlans = await prisma.workoutPlan.findMany({
-			where: { userId: dto.userId },
+			where: {
+				userId: dto.userId,
+				...(dto.active !== undefined && { isActive: dto.active }),
+			},
 			include: {
 				workoutDays: {
 					include: {
-						_count: {
-							select: { exercises: true },
+						exercises: {
+							orderBy: { order: "asc" },
 						},
 					},
 				},
@@ -45,7 +57,15 @@ export class ListWorkoutPlans {
 				weekDay: day.weekDay,
 				isRest: day.isRest,
 				estimatedDurationInSeconds: day.estimatedDurationInSeconds,
-				exercisesCount: day._count.exercises,
+				coverImageUrl: day.coverImageUrl,
+				exercises: day.exercises.map((exercise) => ({
+					id: exercise.id,
+					name: exercise.name,
+					order: exercise.order,
+					sets: exercise.sets,
+					reps: exercise.reps,
+					restTimeInSeconds: exercise.restTimeInSeconds,
+				})),
 			})),
 		}));
 	}
