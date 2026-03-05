@@ -150,7 +150,6 @@ export class GetStats {
 			}
 
 			if (restDays.has(dayOfWeek)) {
-				streak++;
 				checkDate = checkDate.subtract(1, "day");
 				continue;
 			}
