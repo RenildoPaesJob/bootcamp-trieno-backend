@@ -161,10 +161,11 @@ export const GetWorkoutDayResponseSchema = z.object({
 
 export const UserTrainDataSchema = z.object({
 	userId: z.string(),
+	userName: z.string(),
 	weightInGrams: z.number().int().min(1),
 	heightInCentimeters: z.number().int().min(1),
 	age: z.number().int().min(1),
-	bodyFatPercentage: z.number().min(0),
+	bodyFatPercentage: z.number().min(0).max(100),
 });
 
 export const GetUserTrainDataResponseSchema = z.object({
