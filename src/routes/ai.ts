@@ -66,7 +66,7 @@ Alterne entre as duas opções de cada categoria para variar. Dias de descanso u
 export const aiRoutes = async (app: FastifyInstance) => {
 	app.withTypeProvider<ZodTypeProvider>().route({
 		method: "POST",
-		url: "/ai",
+		url: "/",
 		schema: {
 			tags: ["AI"],
 			summary: "Chat with AI personal trainer",
@@ -173,9 +173,9 @@ export const aiRoutes = async (app: FastifyInstance) => {
 										}),
 									),
 								})
-								.describe("Workout day with exercises"),
+									.describe("Workout day with exercises"),
 							)
-							.describe("Array of 7 workout days, one for each day of the week"),
+								.describe("Array of 7 workout days, one for each day of the week"),
 						}),
 						execute: async (params) => {
 							const result =
