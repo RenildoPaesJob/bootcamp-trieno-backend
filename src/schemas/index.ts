@@ -141,6 +141,24 @@ export const GetUserTrainDataResponseSchema = z.object({
 	bodyFatPercentage: z.number(),
 });
 
+export const GetStatsQuerySchema = z.object({
+	from: z.iso.date(),
+	to: z.iso.date(),
+});
+
+export const GetStatsConsistencyDaySchema = z.object({
+	workoutDayCompleted: z.boolean(),
+	workoutDayStarted: z.boolean(),
+});
+
+export const GetStatsResponseSchema = z.object({
+	workoutStreak: z.number().int(),
+	consistencyByDay: z.record(z.string(), GetStatsConsistencyDaySchema),
+	completedWorkoutsCount: z.number().int(),
+	conclusionRate: z.number(),
+	totalTimeInSeconds: z.number().int(),
+});
+
 export const WorkoutPlanSchema = z.object({
 	id: z.uuid(),
 	name: z.string().trim().min(1),
