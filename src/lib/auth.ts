@@ -6,7 +6,7 @@ import { prisma } from "./db.js";
 
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_BASE_URL || "http://localhost:3333",
-	trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3333"],
+	trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
 	database: prismaAdapter(prisma, {
 		provider: "postgresql",
 	}),
@@ -17,4 +17,11 @@ export const auth = betterAuth({
 		},
 	},
 	plugins: [openAPI()],
+	advanced: {
+		crossSubDomainCookies: {
+			enabled: true,
+			domain:
+				process.env.NODE_ENV === "production" ? ".fullstackclub.com.br" : undefined,
+		},
+	}
 });

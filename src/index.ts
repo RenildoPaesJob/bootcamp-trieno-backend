@@ -103,7 +103,7 @@ app.withTypeProvider<ZodTypeProvider>().route({
 	},
 	handler: () => {
 		return {
-			message: "Hello World",
+			message: "Hello World asdads",
 		};
 	},
 });
