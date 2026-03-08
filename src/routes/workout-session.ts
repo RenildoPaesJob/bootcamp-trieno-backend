@@ -24,6 +24,7 @@ export const workoutSessionRoutes = async (app: FastifyInstance) => {
 		method: "POST",
 		url: "/:workoutPlanId/days/:workoutDayId/sessions",
 		schema: {
+			operationId: "startWorkoutSession",
 			tags: ["Workout Session"],
 			summary: "Start a workout session",
 			params: StartWorkoutSessionParamsSchema,
@@ -91,6 +92,7 @@ export const workoutSessionRoutes = async (app: FastifyInstance) => {
 		method: "PATCH",
 		url: "/:workoutPlanId/days/:workoutDayId/sessions/:sessionId",
 		schema: {
+			operationId: "completeWorkoutSession",
 			tags: ["Workout Session"],
 			summary: "Complete a workout session",
 			params: CompleteWorkoutSessionParamsSchema,

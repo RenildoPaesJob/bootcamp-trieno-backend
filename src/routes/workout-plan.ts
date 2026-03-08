@@ -21,6 +21,7 @@ export const workoutPlanRoutes = async (app: FastifyInstance) => {
 		method: "GET",
 		url: "/",
 		schema: {
+			operationId: "listWorkoutPlans",
 			tags: ["Workout Plan"],
 			summary: "List workout plans",
 			querystring: ListWorkoutPlansQuerySchema,
@@ -63,6 +64,7 @@ export const workoutPlanRoutes = async (app: FastifyInstance) => {
 		method: "GET",
 		url: "/:workoutPlanId",
 		schema: {
+			operationId: "getWorkoutPlan",
 			tags: ["Workout Plan"],
 			summary: "Get a workout plan by ID",
 			params: GetWorkoutPlanParamsSchema,
@@ -113,6 +115,7 @@ export const workoutPlanRoutes = async (app: FastifyInstance) => {
 		method: "POST",
 		url: "/",
 		schema: {
+			operationId: "createWorkoutPlan",
 			tags: ["Workout Plan"],
 			summary: "Create a workout plan",
 			body: WorkoutPlanSchema.omit({ id: true }),

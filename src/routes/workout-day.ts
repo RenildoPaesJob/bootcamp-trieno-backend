@@ -16,6 +16,7 @@ export const workoutDayRoutes = async (app: FastifyInstance) => {
 		method: "GET",
 		url: "/:workoutPlanId/days/:workoutDayId",
 		schema: {
+			operationId: "getWorkoutDay",
 			tags: ["Workout Day"],
 			summary: "Get a workout day with exercises and sessions",
 			params: GetWorkoutDayParamsSchema,

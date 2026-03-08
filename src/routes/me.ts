@@ -17,6 +17,7 @@ export const meRoutes = async (app: FastifyInstance) => {
 		method: "GET",
 		url: "/",
 		schema: {
+			operationId: "getUserTrainData",
 			tags: ["User"],
 			summary: "Get user training data",
 			response: {
@@ -66,6 +67,7 @@ export const meRoutes = async (app: FastifyInstance) => {
 		url: "/",
 		schema: {
 			tags: ["User"],
+			operationId: "upsertUserTrainData",
 			summary: "Create or update user training data",
 			body: UserTrainDataSchema.omit({ userId: true }),
 			response: {
