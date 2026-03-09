@@ -66,7 +66,7 @@ export const GetHomeConsistencyDaySchema = z.object({
 
 export const GetHomeResponseSchema = z.object({
 	activeWorkoutPlanId: z.uuid(),
-	todayWorkoutDay: GetHomeTodayWorkoutDaySchema,
+	todayWorkoutDay: GetHomeTodayWorkoutDaySchema.nullable(),
 	workoutStreak: z.number().int(),
 	consistencyByDay: z.record(z.string(), GetHomeConsistencyDaySchema),
 });

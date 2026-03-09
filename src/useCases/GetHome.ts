@@ -43,7 +43,7 @@ interface OutputDto {
 		estimatedDurationInSeconds: number;
 		coverImageUrl: string | null;
 		exercisesCount: number;
-	};
+	} | null;
 	workoutStreak: number;
 	consistencyByDay: Record<
 		string,
@@ -80,10 +80,6 @@ export class GetHome {
 		const todayWorkoutDay = workoutPlan.workoutDays.find(
 			(day) => day.weekDay === currentWeekDay,
 		);
-
-		if (!todayWorkoutDay) {
-			throw new NotFoundError("No workout day found for today");
-		}
 
 		// Week range: Sunday 00:00:00 to Saturday 23:59:59 UTC
 		const weekStart = currentDate.day(0).startOf("day");
@@ -139,16 +135,18 @@ export class GetHome {
 
 		return {
 			activeWorkoutPlanId: workoutPlan.id,
-			todayWorkoutDay: {
-				workoutPlanId: workoutPlan.id,
-				id: todayWorkoutDay.id,
-				name: todayWorkoutDay.name,
-				isRest: todayWorkoutDay.isRest,
-				weekDay: todayWorkoutDay.weekDay,
-				estimatedDurationInSeconds: todayWorkoutDay.estimatedDurationInSeconds,
-				coverImageUrl: todayWorkoutDay.coverImageUrl,
-				exercisesCount: todayWorkoutDay.exercises.length,
-			},
+			todayWorkoutDay: todayWorkoutDay
+				? {
+						workoutPlanId: workoutPlan.id,
+						id: todayWorkoutDay.id,
+						name: todayWorkoutDay.name,
+						isRest: todayWorkoutDay.isRest,
+						weekDay: todayWorkoutDay.weekDay,
+						estimatedDurationInSeconds: todayWorkoutDay.estimatedDurationInSeconds,
+						coverImageUrl: todayWorkoutDay.coverImageUrl,
+						exercisesCount: todayWorkoutDay.exercises.length,
+					}
+				: null,
 			workoutStreak: await workoutStreak,
 			consistencyByDay,
 		};
